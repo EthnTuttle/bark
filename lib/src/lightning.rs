@@ -261,6 +261,7 @@ impl Invoice {
 				ChainHash::BITCOIN => Some(Network::Bitcoin),
 				ChainHash::TESTNET3 => Some(Network::Testnet),
 				ChainHash::TESTNET4 => Some(Network::Testnet4),
+				ChainHash::TESTNET5 => Some(Network::Testnet5),
 				ChainHash::SIGNET => Some(Network::Signet),
 				ChainHash::REGTEST => Some(Network::Regtest),
 				_ => None,

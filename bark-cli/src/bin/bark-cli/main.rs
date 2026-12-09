@@ -119,6 +119,9 @@ struct CreateOpts {
 	/// Use mutinynet
 	#[arg(long)]
 	mutinynet: bool,
+	/// Use the public BIP95 testnet5 network
+	#[arg(long)]
+	testnet5: bool,
 
 	/// Recover a wallet with an existing mnemonic.
 	/// This currently only works for on-chain funds.
@@ -445,12 +448,13 @@ enum Command {
 }
 
 fn create_opts_to_request(opts: CreateOpts) -> anyhow::Result<models::CreateWalletRequest> {
-	let network = match (opts.mainnet, opts.signet, opts.regtest, opts.mutinynet) {
-		(true,  false, false, false) => models::BarkNetwork::Mainnet,
-		(false, true,  false, false) => models::BarkNetwork::Signet,
-		(false, false, true,  false) => models::BarkNetwork::Regtest,
-		(false, false, false, true ) => models::BarkNetwork::Mutinynet,
-		_ => bail!("Specify exactly one of --mainnet, --signet, --regtest or --mutinynet"),
+	let network = match (opts.mainnet, opts.signet, opts.regtest, opts.mutinynet, opts.testnet5) {
+		(true,  false, false, false, false) => models::BarkNetwork::Mainnet,
+		(false, true,  false, false, false) => models::BarkNetwork::Signet,
+		(false, false, true,  false, false) => models::BarkNetwork::Regtest,
+		(false, false, false, true,  false) => models::BarkNetwork::Mutinynet,
+		(false, false, false, false, true ) => models::BarkNetwork::Testnet5,
+		_ => bail!("Specify exactly one of --mainnet, --signet, --regtest, --mutinynet or --testnet5"),
 	};
 
 	let chain_source = match (opts.esplora, opts.bitcoind) {

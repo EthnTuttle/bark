@@ -273,6 +273,8 @@ pub enum BarkNetwork {
 	Signet,
 	/// Mutinynet
 	Mutinynet,
+	/// The public BIP95 testnet5 network
+	Testnet5,
 	/// Any regtest network
 	Regtest,
 }
@@ -1086,5 +1088,23 @@ mod test {
 
 		assert_eq!(read_back.pay_invoice, Some(false));
 		assert_eq!(read_back.allowed(), methods.allowed());
+	}
+
+	/// The REST API network strings are part of the wire format; testnet5
+	/// must round-trip exactly like the existing networks.
+	#[test]
+	fn bark_network_serde_round_trip() {
+		let cases = [
+			(BarkNetwork::Mainnet, "\"mainnet\""),
+			(BarkNetwork::Signet, "\"signet\""),
+			(BarkNetwork::Mutinynet, "\"mutinynet\""),
+			(BarkNetwork::Testnet5, "\"testnet5\""),
+			(BarkNetwork::Regtest, "\"regtest\""),
+		];
+		for (net, s) in cases {
+			assert_eq!(serde_json::to_string(&net).unwrap(), s);
+			let back: BarkNetwork = serde_json::from_str(s).unwrap();
+			assert!(back == net);
+		}
 	}
 }
